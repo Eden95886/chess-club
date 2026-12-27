@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * Offline self-play tuning of the 체스 클럽 evaluation weights.
+ * Offline tuning of the 체스 클럽 evaluation weights from engine-vs-engine games.
  *
  *   node tools/tune.mjs [--games 480] [--val-games 48] [--depth 3] [--workers 8]
  *                       [--seed 20261226] [--lambda 20] [--max-iter 14]
@@ -240,32 +240,34 @@ try {
 
   const rows = changes.map((c) => `| \`${c.name}\` | ${fmtNum(c.from)} | ${fmtNum(c.to)} | ${c.delta >= 0 ? '+' : ''}${fmtNum(c.delta)} | [${c.lo}, ${c.hi}] |`).join('\n');
   const histRows = fit.history.map((h) => `| ${h.iter} | ${h.trainLoss.toFixed(5)} | ${h.trainMse.toFixed(4)} | ${h.valLoss.toFixed(5)} | ${h.valMse.toFixed(4)} |`).join('\n');
-  const report = `# 평가 가중치 자기대국 튜닝 리포트
+  const reasonKo = { repetition: '같은 국면 반복', adjudicated: '형세 판정', checkmate: '체크메이트', stalemate: '스테일메이트', material: '기물 부족' };
+  const fmtReasons = (r) => Object.keys(r).sort((a, b) => r[b] - r[a]).map((k) => (reasonKo[k] || k) + ' ' + r[k]).join(', ');
+  const report = `# 평가 가중치 튜닝 리포트 (엔진끼리 둔 판으로 학습)
 
 > \`tools/tune.mjs\`가 생성했습니다. (${meta.createdAt}, ${meta.elapsedSeconds}초 소요)
 
 ## 요약
 
-- 자기대국 ${trainStats.games}판(학습) + ${valStats.games}판(검증), 고정 깊이 ${config.depth}, 무작위 오프닝 2–4수, ${pool.size}개 워커
-- 샘플 ${train.count.toLocaleString()}개(학습) / ${val.count.toLocaleString()}개(검증) — 체크·직전 수가 잡기나 승격이 아닌 조용한 국면
-- 검증 로그손실 **${metrics.default.valLoss.toFixed(5)} → ${metrics.tuned.valLoss.toFixed(5)}** (${betterVal ? '개선' : '개선되지 않음'}), 점수 MSE ${metrics.default.valMse.toFixed(4)} → ${metrics.tuned.valMse.toFixed(4)}
-- 검증 매치(튜닝 vs 기본, 같은 오프닝 색 바꿔 두 판, 깊이 ${config.matchDepth}): **${match.wins}승 ${match.draws}무 ${match.losses}패**, 점수율 ${(match.score * 100).toFixed(1)}%, 추정 Elo **${fmtElo(match.elo)}** (95% CI ${fmtElo(match.eloLo)} … ${fmtElo(match.eloHi)})
+- 엔진끼리 둔 판 ${trainStats.games}판(학습) + ${valStats.games}판(검증), 탐색 깊이 ${config.depth}, 무작위 오프닝 2–4수, 작업 스레드 ${pool.size}개
+- 표본 ${train.count.toLocaleString()}개(학습) / ${val.count.toLocaleString()}개(검증) — 체크가 아니고 직전 수가 잡기나 승격이 아닌 조용한 국면
+- 검증 로그손실 **${metrics.default.valLoss.toFixed(5)} → ${metrics.tuned.valLoss.toFixed(5)}** (${betterVal ? '좋아짐' : '좋아지지 않음'}, 낮을수록 좋음), 점수 MSE ${metrics.default.valMse.toFixed(4)} → ${metrics.tuned.valMse.toFixed(4)}
+- 검증 맞대결(튜닝 vs 기본, 같은 오프닝을 색 바꿔 두 판, 탐색 깊이 ${config.matchDepth}): **${match.wins}승 ${match.draws}무 ${match.losses}패**, 득점률 ${(match.score * 100).toFixed(1)}%, 추정 Elo **${fmtElo(match.elo)}** (95% 신뢰구간 ${fmtElo(match.eloLo)} … ${fmtElo(match.eloHi)})
 - 브라우저에 적용(js/eval-weights.js 설치): **${applyNow ? '예 (--apply)' : '아니오 (도구 출력만 생성)'}**
 
 ## 방법
 
-1. 시드 ${config.seed}로 오프닝을 결정론적으로 생성합니다(첫 2–4수는 폰·나이트 위주의 합법 수, 이후는 엔진이 둡니다).
-2. 기본 가중치로 양쪽을 두게 한 자기대국을 고정 깊이 ${config.depth}(마스터 레벨, 루트 노이즈 0)로 진행하고, 종료(체크메이트·스테일메이트·50수·기물 부족·같은 국면 세 번 반복, 최대 ${config.maxPlies}수에서 평가 |x| ≥ ${config.adjudicate}cp면 승패 판정) 결과를 기록합니다.
-3. 조용한 국면에서 \`extractFeatures()\` 특징 45개를 뽑고, 최종 결과(백 기준 1/0.5/0)를 목표로 \`p = sigmoid(ln(10)/400 · w·x)\`를 학습합니다.
-4. Newton(IRLS) 반복으로 로그손실 + 기본값 쪽 릿지 정규화(λ=${config.lambda}, 파라미터별 스케일)를 최소화하고, 매 반복 검증 로그손실이 가장 낮은 가중치를 채택합니다. 모든 값은 \`ai.js\`의 경계 안에서 고정됩니다.
-5. 검증 오프닝(학습에 쓰지 않은 ${valOpenings.length}개)에서 기본 vs 튜닝 가중치로 색을 바꿔가며 매치를 두어 강도를 확인합니다.
+1. 시드 ${config.seed}로 오프닝을 만듭니다(같은 시드면 늘 같은 2–4수, 폰·나이트 위주의 합법 수. 이후는 엔진이 둡니다).
+2. 기본 가중치를 쓰는 엔진끼리 탐색 깊이를 ${config.depth}수로 맞춰 서로 두게 합니다(고급 단계와 같은 설정에서 첫 수를 고를 때의 무작위 흔들림만 뺀 것). 판은 체크메이트·스테일메이트·50수 규칙·기물 부족·같은 국면 세 번 반복으로 끝나고, 최대 ${config.maxPlies}수(백·흑 합쳐)에 이르면 형세 평가가 ${config.adjudicate}cp 이상 기운 쪽의 승으로, 아니면 무승부로 판정합니다.
+3. 조용한 국면에서 \`extractFeatures()\` 특징 45개를 뽑고, 최종 결과(백 기준 1 / 0.5 / 0)를 목표로 \`p = sigmoid(ln(10)/400 · w·x)\`를 학습합니다.
+4. Newton(IRLS) 반복으로 로그손실과 기본값 쪽 릿지 정규화(λ=${config.lambda}, 파라미터별 스케일)를 함께 줄이고, 매 반복 검증 로그손실이 가장 낮은 가중치를 고릅니다. 모든 값은 \`ai.js\`의 허용 범위 안에서 고정됩니다.
+5. 검증 오프닝(학습에 쓰지 않은 ${valOpenings.length}개)에서 기본 vs 튜닝 가중치로 색을 바꿔가며 맞대결을 두어 강도를 확인합니다.
 
-## 자기대국 통계
+## 엔진끼리 둔 판 통계
 
-| 구분 | 판 수 | 백 승 | 무승부 | 흑 승 | 평균 수 | 샘플 | 종료 사유 |
+| 구분 | 판 수 | 백 승 | 무승부 | 흑 승 | 평균 수(백·흑 합계) | 표본 | 종료 사유 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| 학습 | ${trainStats.games} | ${trainStats.whiteWins} | ${trainStats.draws} | ${trainStats.blackWins} | ${trainStats.avgPlies} | ${trainStats.samples} | ${JSON.stringify(trainStats.reasons)} |
-| 검증 | ${valStats.games} | ${valStats.whiteWins} | ${valStats.draws} | ${valStats.blackWins} | ${valStats.avgPlies} | ${valStats.samples} | ${JSON.stringify(valStats.reasons)} |
+| 학습 | ${trainStats.games} | ${trainStats.whiteWins} | ${trainStats.draws} | ${trainStats.blackWins} | ${trainStats.avgPlies} | ${trainStats.samples} | ${fmtReasons(trainStats.reasons)} |
+| 검증 | ${valStats.games} | ${valStats.whiteWins} | ${valStats.draws} | ${valStats.blackWins} | ${valStats.avgPlies} | ${valStats.samples} | ${fmtReasons(valStats.reasons)} |
 
 ## 학습 과정
 
@@ -284,7 +286,7 @@ ${rows || '| (변화 없음) | | | | |'}
 ## 해석과 한계
 
 - 이 도구는 오프라인 개발 단계에서만 돌아갑니다. 브라우저는 게임 중에 학습하지 않고, 완성된 고정 가중치 파일만 읽습니다.
-- 자기대국은 고정 깊이 ${config.depth}에서 진행되었습니다. 깊은 탐색(중급·고급)에서도 이득이 유지되는지는 검증 매치와 실제 대국으로 확인해야 합니다.
+- 엔진끼리 둔 판은 탐색 깊이 ${config.depth}에서 진행되었습니다. 깊은 탐색(중급·고급)에서도 이득이 유지되는지는 검증 맞대결과 실제 판으로 확인해야 합니다.
 - 표본이 수천 판 수준이면 신뢰구간이 넓습니다. Elo 추정치의 95% 구간이 0을 포함하면 "개선"이라고 단정하지 않습니다.
 - 오프닝이 무작위 2–4수라 실제 플레이어의 오프닝 분포와는 다릅니다. 과적합을 줄이려면 \`--games\`, \`--val-games\`, \`--seed\`를 바꿔 반복 실행해 결과가 안정적인지 확인하세요.
 

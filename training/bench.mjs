@@ -105,19 +105,19 @@ function writeReport(bench, train) {
   lines.push('');
   lines.push('## 요약');
   lines.push('');
-  lines.push('- 구조: HalfKP(왕 칸 64 × 기물 10 × 칸 64 = 40,960 특징/시점) + 시점별 임베딩 ' + bench.model.hidden + '차원 accumulator 2개 → concat → ' + bench.model.hidden1 + ' → ' + bench.model.hidden2 + ' → 1 (clipped ReLU MLP)');
-  lines.push('- 학습 데이터: 자기대국 ' + (bench.data.games ?? '?') + '판(깊이 ' + (bench.data.depth ?? '?') + '), 학습 표본 ' + bench.data.train + '개, 검증 표본 ' + bench.data.val + '개 (오프닝 분리)');
+  lines.push('- 구조: HalfKP(왕 칸 64 × 기물 10 × 칸 64 = 40,960 특징/관점) + 관점별 임베딩 ' + bench.model.hidden + '차원 2개를 이어 붙여 ' + bench.model.hidden1 + ' → ' + bench.model.hidden2 + ' → 1 (은닉층 출력은 0~1로 자르는 작은 신경망)');
+  lines.push('- 학습 데이터: 엔진끼리 둔 판 ' + (bench.data.games ?? '?') + '판(탐색 깊이 ' + (bench.data.depth ?? '?') + '), 학습 표본 ' + bench.data.train + '개, 검증 표본 ' + bench.data.val + '개 (오프닝 분리)');
   if (t && b) {
-    lines.push('- 검증 세트(게임 결과 예측): 손평가 로그손실 ' + b.valLogLoss.toFixed(5) + ' / 점수 MSE ' + b.valMse.toFixed(5) + ' → NNUE 로그손실 ' + t.valLogLoss.toFixed(5) + ' / MSE ' + t.valMse.toFixed(5) + (q !== null ? ' (int16 양자화 후 로그손실 ' + q.toFixed(5) + ')' : ''));
+    lines.push('- 검증 세트(판 결과 예측): 손평가 로그손실 ' + b.valLogLoss.toFixed(5) + ' / 점수 MSE ' + b.valMse.toFixed(5) + ' → NNUE 로그손실 ' + t.valLogLoss.toFixed(5) + ' / MSE ' + t.valMse.toFixed(5) + (q !== null ? ' (int16 정수로 바꾼 뒤 로그손실 ' + q.toFixed(5) + ')' : ''));
   }
-  lines.push('- 검증 매치(NNUE vs 손평가, 깊이 ' + bench.config.depth + ', 오프닝 ' + bench.config.openings + '개 × 색 바꿔 2판 = ' + m.games + '판): **' + m.wins + '승 ' + m.draws + '무 ' + m.losses + '패**, 점수율 ' + (m.score * 100).toFixed(1) + '%, 추정 Elo **' + fmtElo(m.elo) + '** (95% CI ' + fmtElo(m.eloLo) + ' … ' + fmtElo(m.eloHi) + ')');
+  lines.push('- 검증 맞대결(NNUE vs 손평가, 탐색 깊이 ' + bench.config.depth + ', 오프닝 ' + bench.config.openings + '개 × 색 바꿔 2판 = ' + m.games + '판): **' + m.wins + '승 ' + m.draws + '무 ' + m.losses + '패**, 득점률 ' + (m.score * 100).toFixed(1) + '%, 추정 Elo **' + fmtElo(m.elo) + '** (95% 신뢰구간 ' + fmtElo(m.eloLo) + ' … ' + fmtElo(m.eloHi) + ')');
   lines.push('- 판정: ' + verdict);
   lines.push('');
   lines.push('## 학습 과정');
   lines.push('');
-  lines.push('1. `node training/gen-data.mjs --games ' + bench.data.games + ' --val-games ' + bench.data.valGames + ' --depth ' + bench.data.depth + '` — 기본 손평가 엔진끼리 고정 깊이로 두게 하고, 조용한 국면(체크 아님, 직전 수가 잡기·승격 아님)마다 HalfKP 특징 ID와 게임 결과(백 기준 1/0.5/0)를 128바이트 레코드로 저장합니다.');
-  lines.push('2. `python training/train_nnue.py` — PyTorch(CPU)로 로지스틱 손실 BCEWithLogits(출력/400, 결과)을 Adam으로 최소화하고, 검증 로그손실이 가장 낮은 에포크를 채택합니다. 임베딩은 int16, MLP는 float32로 양자화해 브라우저용 `js/nnue-weights.js`(base64)로 내보냅니다.');
-  lines.push('3. `node training/bench.mjs` — 학습·검증에 쓰지 않은 오프닝에서 NNUE 엔진과 손평가 엔진을 같은 깊이로 맞붙여 점수율과 Elo를 추정합니다.');
+  lines.push('1. `node training/gen-data.mjs --games ' + bench.data.games + ' --val-games ' + bench.data.valGames + ' --depth ' + bench.data.depth + '` — 기본 손평가 엔진끼리 탐색 깊이를 맞춰 서로 두게 하고, 조용한 국면(체크가 아니고 직전 수가 잡기·승격이 아닐 때)마다 HalfKP 특징 ID와 판 결과(백 기준 1/0.5/0)를 128바이트 레코드로 저장합니다.');
+  lines.push('2. `python training/train_nnue.py` — PyTorch(CPU)로 로지스틱 손실 BCEWithLogits(출력/400, 결과)을 Adam으로 줄이고, 검증 로그손실이 가장 낮은 에포크를 채택합니다. 임베딩은 int16 정수, 나머지 층은 float32로 바꿔 브라우저용 `js/nnue-weights.js`(base64)로 내보냅니다.');
+  lines.push('3. `node training/bench.mjs` — 학습·검증에 쓰지 않은 오프닝에서 NNUE 엔진과 손평가 엔진의 탐색 깊이를 같게 맞춰 붙여 득점률과 Elo를 추정합니다.');
   lines.push('');
   if (train && train.history && train.history.length) {
     lines.push('### 에포크 기록');
@@ -131,8 +131,8 @@ function writeReport(bench, train) {
   }
   lines.push('## 한계와 주의');
   lines.push('');
-  lines.push('- 자기대국 데이터 수천 판 수준은 NNUE에 충분히 큰 규모가 아닙니다. 표본을 늘리면(특히 결과 라벨 대신 더 강한 엔진의 평가 점수 라벨을 쓰면) 더 나아질 여지가 큽니다.');
-  lines.push('- 검증 매치는 고정 깊이 ' + bench.config.depth + '에서만 측정했습니다. 실제 중급·고급 레벨은 시간 제한 탐색이므로 깊이와 속도가 조금 달라질 수 있습니다.');
+  lines.push('- 엔진끼리 둔 판 수천 판 수준은 NNUE를 제대로 학습하기에 충분히 큰 규모가 아닙니다. 표본을 늘리면(특히 판 결과 대신 더 강한 엔진의 평가 점수를 정답지로 쓰면) 더 나아질 여지가 큽니다.');
+  lines.push('- 검증 맞대결은 탐색 깊이 ' + bench.config.depth + '에서만 쟀습니다. 실제 중급·고급 단계는 시간 제한 탐색이므로 깊이와 속도가 조금 달라질 수 있습니다.');
   lines.push('- Elo 95% 신뢰구간이 넓습니다(판 수 ' + m.games + '). 0을 포함하면 개선을 단정하지 않습니다.');
   lines.push('- 엔진은 여전히 알파-베타 탐색을 씁니다. 바뀐 것은 잎 노드의 정적 평가 함수뿐입니다.');
   lines.push('');

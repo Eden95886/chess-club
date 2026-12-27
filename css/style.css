@@ -110,7 +110,11 @@ svg { display: block; }
   font-size: clamp(2.35rem, 4.4vw, 3.7rem); line-height: 1.04;
   letter-spacing: -0.005em; color: var(--paper); white-space: nowrap;
 }
-.brand__dot { color: var(--accent); }
+.brand__mark {
+  display: inline-block; width: 0.82em; height: 0.82em; margin-left: 0.16em;
+  vertical-align: -0.04em; overflow: visible;
+  --pc-fill: var(--accent); --pc-line: var(--ink); --pc-detail: var(--ink);
+}
 .masthead__side { display: flex; align-items: center; gap: 12px; padding-bottom: 2px; }
 .issue {
   font-family: var(--font-mono); font-size: 0.78rem; font-weight: 500;
