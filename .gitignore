@@ -1,0 +1,19 @@
+# dependencies
+node_modules/
+
+# local OS / editor noise
+.DS_Store
+Thumbs.db
+*.log
+
+# NNUE training data (large, regenerated with `npm run nnue:gen`)
+training/data/
+training/data-*/
+
+# NNUE experiment outputs: keep only what the tests and reports need
+training/out*/
+!training/out-residual/
+training/out-residual/*
+!training/out-residual/nnue-weights.js
+!training/out-residual/parity.json
+!training/out-residual/train-report.json

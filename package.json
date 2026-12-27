@@ -1,0 +1,20 @@
+{
+  "name": "chess-club",
+  "version": "1.2.3",
+  "private": true,
+  "license": "MIT",
+  "description": "체스 클럽 — AI와 두는 한 판. 브라우저에서 도는 체스 UI와 엔진, 오프닝 레퍼토리 기억, NNUE 평가 신경망 학습·벤치 도구.",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node tests/perft.test.js && node tests/ai.test.js && node tests/repertoire.test.js && node tests/tuning.test.mjs && node tests/nnue.test.js",
+    "test:ui": "node tests/ui.test.mjs",
+    "fonts": "python tools/build-fonts.py",
+    "tune": "node tools/tune.mjs",
+    "nnue:gen": "node training/gen-data.mjs",
+    "nnue:train": "python training/train_nnue.py",
+    "nnue:bench": "node training/bench.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.1"
+  }
+}

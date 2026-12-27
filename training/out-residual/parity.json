@@ -1,0 +1,80 @@
+{
+  "model": {
+    "trainedAt": "2026-12-27T03:32:04Z",
+    "samples": {
+      "train": 894484,
+      "val": 36776
+    },
+    "games": {
+      "train": 12000,
+      "val": 640
+    },
+    "selfPlayDepth": 4,
+    "seed": 20261228,
+    "epochs": 16,
+    "bestEpoch": 16,
+    "target": "blend",
+    "residual": true,
+    "mix": {
+      "search": 0.75,
+      "classic": 0.1,
+      "outcome": 0.15
+    },
+    "hidden": 32,
+    "dropout": 0.1,
+    "lr": 0.001,
+    "loss": "bce",
+    "valLogLoss": 0.59284,
+    "valOutcomeLogLoss": 0.5239,
+    "valMse": 0.00296,
+    "searchRmse": 151.87,
+    "classicRmse": 169.61,
+    "valOutcomeMse": 0.10747,
+    "baselineValLogLoss": 0.57837,
+    "baselineValMse": 0.13081,
+    "baselineTeacherLogLoss": 0.60189,
+    "baselineSearchRmse": 213.61
+  },
+  "positions": [
+    {
+      "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "cp": 9.285
+    },
+    {
+      "fen": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1",
+      "cp": -10.987
+    },
+    {
+      "fen": "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1",
+      "cp": 116.549
+    },
+    {
+      "fen": "8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1",
+      "cp": -244.875
+    },
+    {
+      "fen": "r3k2r/Pppp1ppp/1b3nbN/nP6/BBP1P3/q4N2/Pp1P2PP/R2Q1RK1 w kq - 0 1",
+      "cp": 256.367
+    },
+    {
+      "fen": "rnbq1k1r/pp1Pbppp/2p5/8/2B5/8/PPP1NnPP/RNBQK2R w KQ - 1 8",
+      "cp": 180.404
+    },
+    {
+      "fen": "r1bq1rk1/pp2bppp/2n1pn2/3p4/2PP4/2N1PN2/PP2BPPP/R1BQ1RK1 b - - 0 8",
+      "cp": -100.974
+    },
+    {
+      "fen": "8/5pk1/6p1/8/3R4/6P1/5PK1/8 w - - 0 40",
+      "cp": 503.494
+    },
+    {
+      "fen": "4k3/8/8/8/8/8/8/QQQQK3 w - - 0 1",
+      "cp": 3641.103
+    },
+    {
+      "fen": "r1bqk2r/pppp1ppp/2n2n2/2b1p1B1/2B1P3/2N2N2/PPPP1PPP/R2QK2R b KQkq - 5 4",
+      "cp": 42.413
+    }
+  ]
+}

@@ -1,0 +1,274 @@
+{
+  "config": {
+    "train": "training/data-v2/train.bin,training/data-handicap/train.bin",
+    "val": "training/data-v2/val.bin",
+    "target": "blend",
+    "mix_search": 0.75,
+    "mix_classic": 0.1,
+    "mix_outcome": 0.15,
+    "residual": true,
+    "loss": "bce",
+    "hidden": 32,
+    "h1": 32,
+    "h2": 32,
+    "epochs": 16,
+    "batch": 1024,
+    "lr": 0.001,
+    "wd": 1e-05,
+    "patience": 6,
+    "dropout": 0.1,
+    "seed": 1,
+    "threads": 8,
+    "out": "training/out-residual",
+    "install": false,
+    "max_seconds": 0.0
+  },
+  "featureCount": 40960,
+  "params": 2624609,
+  "samples": {
+    "train": 894484,
+    "val": 36776
+  },
+  "dataMeta": {
+    "v": 1,
+    "recordBytes": 128,
+    "featureCount": 40960,
+    "generatedAt": "2026-12-27T02:44:05.804Z",
+    "elapsedSec": 1249.7,
+    "config": {
+      "games": 12000,
+      "valGames": 640,
+      "depth": 4,
+      "valDepth": 4,
+      "workers": 15,
+      "seed": 20261228,
+      "out": "D:\\체스 게임 ver 2\\training\\data-v2",
+      "maxPlies": 120,
+      "adjCp": 150,
+      "minSamplePly": 2,
+      "sampleEvery": 1
+    },
+    "train": {
+      "file": "train.bin",
+      "bytes": 88664448,
+      "records": 692691,
+      "games": 12000,
+      "whiteWins": 4179,
+      "draws": 3806,
+      "blackWins": 4015,
+      "avgPlies": 83.7,
+      "samples": 692691,
+      "samplesPerGame": 57.7,
+      "reasons": {
+        "adjudicated": 2116,
+        "checkmate": 6239,
+        "repetition": 3577,
+        "material": 64,
+        "stalemate": 4
+      }
+    },
+    "val": {
+      "file": "val.bin",
+      "bytes": 4707328,
+      "records": 36776,
+      "games": 640,
+      "whiteWins": 245,
+      "draws": 193,
+      "blackWins": 202,
+      "avgPlies": 83.8,
+      "samples": 36776,
+      "samplesPerGame": 57.5,
+      "reasons": {
+        "adjudicated": 115,
+        "checkmate": 343,
+        "repetition": 179,
+        "material": 3
+      }
+    }
+  },
+  "baseline": {
+    "outcomeLogLoss": 0.57837,
+    "outcomeMse": 0.13081,
+    "teacherLogLoss": 0.60189,
+    "searchRmse": 213.61,
+    "valLogLoss": 0.57837,
+    "valMse": 0.13081
+  },
+  "model": {
+    "valLogLoss": 0.59284,
+    "valMse": 0.00296,
+    "outcomeLogLoss": 0.5239,
+    "outcomeMse": 0.10747,
+    "searchRmse": 151.87,
+    "quantizedValLogLoss": 0.59284,
+    "quantizedValMse": 0.00296,
+    "quantizedOutcomeLogLoss": 0.5239,
+    "quantizedOutcomeMse": 0.10747,
+    "quantizedSearchRmse": 151.87
+  },
+  "bestEpoch": 16,
+  "history": [
+    {
+      "epoch": 1,
+      "trainLogLoss": 0.55971,
+      "valLogLoss": 0.59581,
+      "valOutcomeLogLoss": 0.54664,
+      "valMse": 0.00418,
+      "searchRmse": 173.3,
+      "lr": 0.000991,
+      "sec": 70.7
+    },
+    {
+      "epoch": 2,
+      "trainLogLoss": 0.55783,
+      "valLogLoss": 0.59495,
+      "valOutcomeLogLoss": 0.54104,
+      "valMse": 0.00382,
+      "searchRmse": 167.4,
+      "lr": 0.000964,
+      "sec": 10.4
+    },
+    {
+      "epoch": 3,
+      "trainLogLoss": 0.55686,
+      "valLogLoss": 0.59446,
+      "valOutcomeLogLoss": 0.53678,
+      "valMse": 0.00362,
+      "searchRmse": 164.8,
+      "lr": 0.00092,
+      "sec": 11.0
+    },
+    {
+      "epoch": 4,
+      "trainLogLoss": 0.55615,
+      "valLogLoss": 0.59422,
+      "valOutcomeLogLoss": 0.53276,
+      "valMse": 0.0035,
+      "searchRmse": 163.2,
+      "lr": 0.000861,
+      "sec": 12.8
+    },
+    {
+      "epoch": 5,
+      "trainLogLoss": 0.55568,
+      "valLogLoss": 0.59406,
+      "valOutcomeLogLoss": 0.53451,
+      "valMse": 0.00345,
+      "searchRmse": 160.6,
+      "lr": 0.000789,
+      "sec": 12.4
+    },
+    {
+      "epoch": 6,
+      "trainLogLoss": 0.55531,
+      "valLogLoss": 0.59397,
+      "valOutcomeLogLoss": 0.53139,
+      "valMse": 0.00342,
+      "searchRmse": 160.8,
+      "lr": 0.000707,
+      "sec": 12.4
+    },
+    {
+      "epoch": 7,
+      "trainLogLoss": 0.55498,
+      "valLogLoss": 0.59363,
+      "valOutcomeLogLoss": 0.52976,
+      "valMse": 0.00326,
+      "searchRmse": 159.4,
+      "lr": 0.000618,
+      "sec": 12.2
+    },
+    {
+      "epoch": 8,
+      "trainLogLoss": 0.55469,
+      "valLogLoss": 0.59353,
+      "valOutcomeLogLoss": 0.52777,
+      "valMse": 0.00324,
+      "searchRmse": 158.5,
+      "lr": 0.000525,
+      "sec": 12.2
+    },
+    {
+      "epoch": 9,
+      "trainLogLoss": 0.55443,
+      "valLogLoss": 0.59342,
+      "valOutcomeLogLoss": 0.52797,
+      "valMse": 0.00319,
+      "searchRmse": 156.1,
+      "lr": 0.000432,
+      "sec": 12.2
+    },
+    {
+      "epoch": 10,
+      "trainLogLoss": 0.55417,
+      "valLogLoss": 0.59332,
+      "valOutcomeLogLoss": 0.52672,
+      "valMse": 0.00315,
+      "searchRmse": 155.8,
+      "lr": 0.000343,
+      "sec": 12.1
+    },
+    {
+      "epoch": 11,
+      "trainLogLoss": 0.55391,
+      "valLogLoss": 0.5931,
+      "valOutcomeLogLoss": 0.52559,
+      "valMse": 0.00305,
+      "searchRmse": 155.4,
+      "lr": 0.000261,
+      "sec": 12.1
+    },
+    {
+      "epoch": 12,
+      "trainLogLoss": 0.55368,
+      "valLogLoss": 0.59312,
+      "valOutcomeLogLoss": 0.52541,
+      "valMse": 0.00307,
+      "searchRmse": 154.2,
+      "lr": 0.000189,
+      "sec": 12.5
+    },
+    {
+      "epoch": 13,
+      "trainLogLoss": 0.55346,
+      "valLogLoss": 0.593,
+      "valOutcomeLogLoss": 0.52525,
+      "valMse": 0.00302,
+      "searchRmse": 153.5,
+      "lr": 0.00013,
+      "sec": 13.2
+    },
+    {
+      "epoch": 14,
+      "trainLogLoss": 0.55328,
+      "valLogLoss": 0.59292,
+      "valOutcomeLogLoss": 0.52375,
+      "valMse": 0.00299,
+      "searchRmse": 153.1,
+      "lr": 8.6e-05,
+      "sec": 12.8
+    },
+    {
+      "epoch": 15,
+      "trainLogLoss": 0.55315,
+      "valLogLoss": 0.59287,
+      "valOutcomeLogLoss": 0.52413,
+      "valMse": 0.00297,
+      "searchRmse": 152.3,
+      "lr": 5.9e-05,
+      "sec": 12.3
+    },
+    {
+      "epoch": 16,
+      "trainLogLoss": 0.55304,
+      "valLogLoss": 0.59284,
+      "valOutcomeLogLoss": 0.5239,
+      "valMse": 0.00296,
+      "searchRmse": 151.9,
+      "lr": 5e-05,
+      "sec": 11.7
+    }
+  ],
+  "weightsJsBytes": 7008411,
+  "elapsedSec": 256.8
+}

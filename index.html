@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>체스 클럽 — AI와 두는 한 판</title>
+  <meta name="description" content="브라우저에서 바로 두는 체스. 클럽 엔진과 초급·중급·고급 난이도로 한 판 겨뤄 보세요.">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#14271f">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='16' fill='%23e8502a'/%3E%3Cpath d='M33 78C31 67 33 57.5 39.5 50.5L24 58C18 60.5 13.5 55.5 16.5 48.5C19.5 42 29 35 37.5 25L39 8.5L49 20.5L57 6.5C61 22 69 38 74 52C78 62 76 70 72 78Z' fill='%2313231c'/%3E%3Crect x='25' y='78' width='50' height='12' rx='4' fill='%2313231c'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/fonts.css?v=1.2.3">
+  <link rel="stylesheet" href="css/style.css?v=1.2.3">
+</head>
+<body>
+  <a class="skip-link" href="#board">체스판으로 건너뛰기</a>
+
+  <div class="page">
+    <header class="masthead">
+      <div class="brand">
+        <h1 class="brand__title">체스 클럽<span class="brand__dot" aria-hidden="true">.</span></h1>
+        <p class="brand__tagline">AI와 두는 한 판, 차 한 잔 옆에.</p>
+      </div>
+      <div class="masthead__side">
+        <p class="issue"><span id="game-no">1</span>번째 판 · <span id="today">오늘</span></p>
+        <button class="icon-btn" id="sound-toggle" type="button" aria-pressed="true" aria-label="소리 끄기" title="소리 끄기">
+          <svg class="icon" aria-hidden="true" focusable="false"><use id="sound-icon" href="#icon-soundOn"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="table">
+      <section class="board-column" aria-label="체스 경기">
+        <div class="diagram" id="diagram">
+          <div class="rail" id="rail-top"></div>
+
+          <div class="diagram__grid">
+            <div class="ranks" id="ranks" aria-hidden="true"></div>
+            <div class="board-wrap" id="board-wrap">
+              <div class="board" id="board" role="group" aria-label="체스판"></div>
+
+              <div class="promo" id="promo" role="dialog" aria-label="승격할 기물 선택" hidden></div>
+
+              <div class="result" id="result" hidden>
+                <div class="result__card" id="result-card">
+                  <p class="result__kicker" id="result-kicker">체크메이트</p>
+                  <p class="result__title" id="result-title">승리</p>
+                  <p class="result__text" id="result-text"></p>
+                  <div class="result__actions">
+                    <button class="btn btn--primary" id="result-again" type="button">다시 두기</button>
+                    <button class="btn" id="result-setup" type="button">설정 바꾸기</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="files" id="files" aria-hidden="true"></div>
+          </div>
+
+          <div class="rail" id="rail-bottom"></div>
+        </div>
+        <p class="caption" id="caption">그림 1. 백의 차례 — 1수째</p>
+      </section>
+
+      <aside class="ticket" aria-label="기록지">
+        <header class="ticket__head">
+          <div>
+            <h2 class="ticket__title">기록지</h2>
+            <p class="ticket__meta"><span id="meta-lead">상대</span> <span id="engine-name">클럽 엔진</span><span id="level-wrap"> · <span id="level-label">중급</span></span></p>
+          </div>
+          <span class="ticket__no" id="ticket-no">1번째 판</span>
+        </header>
+
+        <div class="status" id="status">
+          <p class="status__main" id="status-main">당신 차례</p>
+          <p class="status__sub" id="status-sub">기물을 눌러 첫 수를 두세요.</p>
+        </div>
+
+        <div class="watchbar" id="watchbar" role="group" aria-label="관전 조작" hidden>
+          <div class="watchbar__row">
+            <button class="btn btn--primary watchbar__toggle" id="watch-toggle" type="button" aria-pressed="false">일시정지</button>
+            <button class="btn watchbar__step" id="watch-step" type="button">한 수</button>
+          </div>
+          <div class="watchbar__speeds" role="group" aria-label="관전 속도">
+            <span class="watchbar__label" aria-hidden="true">속도</span>
+            <button class="watchbar__speed" type="button" data-speed="0" aria-pressed="false">바로</button>
+            <button class="watchbar__speed" type="button" data-speed="700" aria-pressed="true">보통</button>
+            <button class="watchbar__speed" type="button" data-speed="1600" aria-pressed="false">느리게</button>
+          </div>
+        </div>
+
+        <section class="eval" aria-label="엔진이 본 형세">
+          <div class="eval__head" aria-hidden="true"><span>흑</span><span>엔진이 본 형세</span><span>백</span></div>
+          <div class="eval__meter" id="eval-meter" role="img" aria-label="형세: 아직 평가가 없습니다">
+            <div class="eval__white" id="eval-white"></div>
+          </div>
+          <p class="eval__read" id="eval-read">아직 평가가 없습니다</p>
+        </section>
+
+        <section class="repertoire" id="repertoire" aria-label="오프닝 레퍼토리">
+          <div class="repertoire__head">
+            <h3 class="repertoire__title">레퍼토리</h3>
+            <span class="repertoire__meta" id="rep-games">기억 0판</span>
+            <button class="repertoire__reset" id="rep-reset" type="button" aria-label="오프닝 기억 모두 지우기" disabled>기억 지우기</button>
+          </div>
+          <ol class="repertoire__list" id="rep-list">
+            <li class="repertoire__empty">아직 기억이 없습니다. 끝난 판부터 한 줄씩 쌓입니다.</li>
+          </ol>
+          <p class="repertoire__note" id="rep-note">첫 6수까지만 반영합니다.</p>
+        </section>
+
+        <section class="moves" aria-label="기록">
+          <div class="moves__head" aria-hidden="true"><span>수</span><span>백</span><span>흑</span></div>
+          <ol class="moves__list" id="moves-list"></ol>
+        </section>
+
+        <div class="perf" aria-hidden="true"></div>
+
+        <footer class="ticket__foot">
+          <button class="btn btn--primary" id="btn-new" type="button">새 판</button>
+          <button class="btn" id="btn-undo" type="button">되돌리기</button>
+          <button class="btn btn--quiet" id="btn-resign" type="button">기권</button>
+        </footer>
+      </aside>
+    </main>
+
+    <footer class="colophon">
+      <p>엔진은 이 브라우저 안에서 직접 수를 계산합니다. 외부 서버 없이, 둔 수와 오프닝 기억은 이 기기에만 저장됩니다.</p>
+    </footer>
+  </div>
+
+  <dialog class="dialog" id="new-dialog" aria-labelledby="new-dialog-title">
+    <form class="dialog__card" id="new-form" method="dialog">
+      <header class="dialog__head">
+        <div>
+          <h2 class="dialog__title" id="new-dialog-title">새 판</h2>
+          <p class="dialog__lead">방식과 상대를 고르면 바로 시작합니다.</p>
+        </div>
+        <button class="icon-btn icon-btn--ink" id="dialog-close" type="button" aria-label="닫기">
+          <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-close"/></svg>
+        </button>
+      </header>
+
+      <fieldset class="field">
+        <legend class="field__legend">게임 방식</legend>
+        <div class="choices choices--2">
+          <label class="choice">
+            <input type="radio" name="mode" value="play" checked>
+            <span class="choice__face"><b>사람 대 AI</b><small>직접 둡니다</small></span>
+          </label>
+          <label class="choice">
+            <input type="radio" name="mode" value="watch">
+            <span class="choice__face"><b>AI 대 AI</b><small>관전합니다</small></span>
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset class="field" id="field-side">
+        <legend class="field__legend">색</legend>
+        <div class="choices choices--2">
+          <label class="choice">
+            <input type="radio" name="side" value="w" checked>
+            <span class="choice__face"><b>백</b><small>먼저 둡니다</small></span>
+          </label>
+          <label class="choice">
+            <input type="radio" name="side" value="b">
+            <span class="choice__face"><b>흑</b><small>엔진이 먼저 둡니다</small></span>
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset class="field" id="field-level">
+        <legend class="field__legend">상대</legend>
+        <div class="choices choices--3">
+          <label class="choice">
+            <input type="radio" name="level" value="rookie">
+            <span class="choice__face"><b>초급</b><small>가끔 실수합니다</small></span>
+          </label>
+          <label class="choice">
+            <input type="radio" name="level" value="member" checked>
+            <span class="choice__face"><b>중급</b><small>만만치 않습니다</small></span>
+          </label>
+          <label class="choice">
+            <input type="radio" name="level" value="master">
+            <span class="choice__face"><b>고급</b><small>수 읽기가 깊습니다</small></span>
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset class="field" id="field-watch" hidden>
+        <legend class="field__legend">엔진 수준</legend>
+        <div class="watchpick">
+          <div class="watchpick__row">
+            <span class="watchpick__who" id="ww-label">백 엔진</span>
+            <div class="watchpick__opts" role="radiogroup" aria-labelledby="ww-label">
+              <label class="seg"><input type="radio" name="watch-white" value="rookie"><span class="seg__face">초급</span></label>
+              <label class="seg"><input type="radio" name="watch-white" value="member" checked><span class="seg__face">중급</span></label>
+              <label class="seg"><input type="radio" name="watch-white" value="master"><span class="seg__face">고급</span></label>
+            </div>
+          </div>
+          <div class="watchpick__row">
+            <span class="watchpick__who" id="wb-label">흑 엔진</span>
+            <div class="watchpick__opts" role="radiogroup" aria-labelledby="wb-label">
+              <label class="seg"><input type="radio" name="watch-black" value="rookie"><span class="seg__face">초급</span></label>
+              <label class="seg"><input type="radio" name="watch-black" value="member" checked><span class="seg__face">중급</span></label>
+              <label class="seg"><input type="radio" name="watch-black" value="master"><span class="seg__face">고급</span></label>
+            </div>
+          </div>
+        </div>
+      </fieldset>
+
+      <p class="dialog__note" id="dialog-note">새 판을 시작하면 지금 두고 있는 판은 저장되지 않습니다. 끝까지 둔 판의 오프닝은 이 기기의 레퍼토리에 한 줄씩 쌓입니다.</p>
+
+      <div class="dialog__actions">
+        <button class="btn" id="dialog-cancel" type="button">취소</button>
+        <button class="btn btn--primary" id="dialog-start" type="submit">시작하기</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="sr-only" id="announcer" aria-live="polite" aria-atomic="true"></div>
+
+  <noscript>
+    <div class="noscript">체스 클럽은 자바스크립트로 움직입니다. 브라우저에서 자바스크립트를 켜 주세요.</div>
+  </noscript>
+
+  <script src="js/core.js?v=1.2.3"></script>
+  <!-- The NNUE evaluator (js/nnue.js) and trained weights are an opt-in experiment;
+       see docs/nnue-report.md. The shipped engine uses the handcrafted evaluation. -->
+  <script src="js/eval-weights.js?v=1.2.3"></script>
+  <script src="js/ai.js?v=1.2.3"></script>
+  <script src="js/repertoire.js?v=1.2.3"></script>
+  <script src="js/pieces.js?v=1.2.3"></script>
+  <script src="js/app.js?v=1.2.3"></script>
+</body>
+</html>
