@@ -111,9 +111,6 @@ svg { display: block; }
   letter-spacing: -0.005em; color: var(--paper); white-space: nowrap;
 }
 .brand__dot { color: var(--accent); }
-.brand__tagline {
-  font-size: 0.95rem; color: var(--on-stage-soft); letter-spacing: -0.01em; padding-bottom: 0.32em;
-}
 .masthead__side { display: flex; align-items: center; gap: 12px; padding-bottom: 2px; }
 .issue {
   font-family: var(--font-mono); font-size: 0.78rem; font-weight: 500;
@@ -608,7 +605,6 @@ svg { display: block; }
   .masthead { align-items: center; padding-inline: 4px; }
   .brand { flex-direction: column; align-items: flex-start; gap: 2px; }
   .brand__title { font-size: 2.25rem; }
-  .brand__tagline { padding-bottom: 0; font-size: 0.8rem; }
   .masthead__side { gap: 8px; }
   .issue { font-size: 0.7rem; }
 

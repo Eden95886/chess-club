@@ -1,6 +1,6 @@
 {
   "name": "chess-club",
-  "version": "1.2.3",
+  "version": "1.2.4",
   "private": true,
   "license": "MIT",
   "description": "체스 클럽 — AI와 두는 한 판. 브라우저에서 도는 체스 UI와 엔진, 오프닝 레퍼토리 기억, NNUE 평가 신경망 학습·벤치 도구.",
